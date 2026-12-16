@@ -117,8 +117,9 @@ textarea{min-height:120px}
 #log{list-style:none;padding:0;margin:0}
 #log li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:14px}
 #log time{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
-#start{position:fixed;inset:0;background:var(--bg);z-index:40;display:flex;align-items:center;justify-content:center;padding:20px}
-#start .box{max-width:620px}
+#start{position:fixed;inset:0;background:var(--bg);z-index:40;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#start .box{max-width:620px;margin:auto 0;padding-bottom:20px}
+@media(max-height:760px){#start{padding:12px 16px}#start h1{font-size:30px;margin-bottom:6px}#start p{font-size:15px;margin-bottom:8px}#start .tag{font-size:18px;margin-bottom:10px}#start .go{min-height:50px;font-size:18px;padding:8px 18px}#start .go small{font-size:14px}.modes{gap:8px}}
 #start h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 12px}
 #start p{color:var(--mute);margin:0 0 12px}
 #start .tag{font-size:clamp(19px,2.4vw,24px);color:var(--ink);margin:-4px 0 16px}
@@ -230,7 +231,7 @@ textarea{min-height:120px}
 <h3>My phrases</h3>
 <p class="note">One per line, e.g. family names or the patient's own expressions. Stored on this device only.</p>
 <textarea id="s-mine" data-k="mine"></textarea>
-<p class="note" style="margin-top:18px">Heard — created by Elton Gelandt RN. Version 0.27 (prototype, not yet approved for clinical use).</p>
+<p class="note" style="margin-top:18px">Heard — created by Elton Gelandt RN. Version 0.28 (prototype, not yet approved for clinical use).</p>
 </div></dialog>
 
 <dialog id="dLog"><div class="dh"><h2>Communication log</h2><span><button class="btn" id="copyLog">Copy</button> <button class="btn" data-close>Done</button></span></div><div class="db"><ul id="log"></ul></div></dialog>
@@ -408,7 +409,7 @@ function fire(src){
 function down(src){if(+S.hold===0){fire(src);return}clearTimeout(holdT[src]);holdT[src]=setTimeout(()=>fire(src),S.hold)}
 function up(src){clearTimeout(holdT[src])}
 const anyDialog=()=>document.querySelector('dialog[open]')||$('#start').style.display!=='none'||$('#alarm').classList.contains('on');
-['pointerdown','keydown'].forEach(t=>document.addEventListener(t,()=>{try{if(ac&&ac.state!=='running')ac.resume()}catch(e){}},{capture:true}));
+['pointerdown','keydown','touchend'].forEach(t=>document.addEventListener(t,()=>unlockAudio(),{capture:true}));
 document.addEventListener('keydown',e=>{if(anyDialog()||e.repeat||e.key==='Escape'||e.key==='Tab')return;e.preventDefault();down('key')});
 document.addEventListener('keyup',e=>{up('key')});
 elBoard.addEventListener('pointerdown',e=>{
@@ -423,8 +424,16 @@ elBoard.addEventListener('pointercancel',()=>up('tap'));
 let voice=null;
 function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>x.lang==='en-GB')||v.find(x=>x.lang.startsWith('en'))||null}catch(e){}}
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
-function speak(t,vol){if(!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.toLowerCase());u.rate=+S.rate;u.lang='en-GB';if(voice)u.voice=voice;if(vol)u.volume=vol;speechSynthesis.speak(u)}catch(e){}}
-let ac=null;
+function speak(t,vol){if(!t||!t.trim())return;try{const ss=speechSynthesis,u=new SpeechSynthesisUtterance(t.toLowerCase());u.rate=+S.rate;u.lang='en-GB';if(voice)u.voice=voice;if(vol)u.volume=vol;
+ const say=()=>{try{ss.resume();ss.speak(u)}catch(e){}};
+ if(ss.speaking||ss.pending){ss.cancel();setTimeout(say,80)}else say()}catch(e){}}   /* speaking straight after cancel is sometimes dropped */
+let ac=null,speechOK=false;
+/* Unlock sound during a staff tap so later blink/camera selections can speak. iPad: also play through the silent switch. */
+function unlockAudio(){
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ try{ac=ac||new AudioContext();if(ac.state!=='running')ac.resume();const b=ac.createBuffer(1,1,22050),s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(0)}catch(e){}
+ if(!speechOK){try{const u=new SpeechSynthesisUtterance('ready');u.volume=0.01;u.lang='en-GB';if(voice)u.voice=voice;speechSynthesis.speak(u);speechOK=true}catch(e){}}
+}
 function beep(){try{ac=ac||new AudioContext();[0,.35,.7].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.0001,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.5,ac.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+t+.28);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.3)})}catch(e){}}
 function alarm(t){$('#alarmText').textContent=t;$('#alarm').classList.add('on');beep()}
 $('#alarmOff').onclick=()=>{$('#alarm').classList.remove('on');show('home')};
@@ -452,7 +461,7 @@ function full(){try{const d=document.documentElement;if(!document.fullscreenElem
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if(standalone)$('#bFull').style.display='none';
 $('#bFull').onclick=()=>{if(document.fullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen||function(){}).call(document)}else full()};
-function go(m){S.mode=m;save();modeBtn();$('#start').style.display='none';try{ac=ac||new AudioContext();ac.resume&&ac.resume()}catch(e){}speak(' ');if(!standalone)full();wake();show('home')}
+function go(m){S.mode=m;save();modeBtn();$('#start').style.display='none';unlockAudio();if(!standalone)full();wake();show('home')}
 $('#goScan').onclick=()=>go('scan');$('#goDirect').onclick=()=>go('direct');$('#goLook').onclick=()=>{go('look');lookStart(true)};
 function modeBtn(){try{srcBtn()}catch(e){}const L={scan:'Mode: Scanning',direct:'Mode: Touch',look:'Mode: Look'};$('#bMode').textContent=L[S.mode]||L.scan;document.body.classList.toggle('look-mode',S.mode==='look');status(S.mode==='scan'?'Scanning — a tap anywhere selects the yellow highlight':S.mode==='look'?'Look — the patient looks at a button and holds their gaze or does a long blink':'Touch — tap the option you want');if(S.mode!=='look')gzClear()}
 $('#bMode').onclick=()=>{S.mode={scan:'direct',direct:'look',look:'scan'}[S.mode]||'scan';save();modeBtn();render();restart();if(S.mode==='look')lookStart(false)};
