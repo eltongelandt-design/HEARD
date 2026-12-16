@@ -37,7 +37,10 @@ html.dlgOpen::after{content:'';position:fixed;inset:0;top:0;left:0;right:0;botto
    PICTURE: the board itself, full screen, with one bold scanning highlight
    COLOUR and TYPE: charcoal or white ground, scanning yellow, alarm red; Atkinson Hyperlegible
    LAYOUT: message strip on top, board fills the screen, small staff bar at the bottom */
-:root{color-scheme:light dark;--bg:light-dark(#f4f5f2,#15181b);--card:light-dark(#ffffff,#22272c);--ink:light-dark(#111417,#f1f3f4);--mute:light-dark(#5b636b,#9aa4ad);--line:light-dark(#d6dadd,#353c43);--hi:#ffd400;--hiInk:#111;--yes:light-dark(#1f7a4a,#2f9a63);--no:light-dark(#b3261e,#d0433a);--alarm:#d0021b}
+/* plain colours first: light-dark() needs Safari 17.5+, older iPads ignored it and the start screen went see-through */
+:root{color-scheme:light dark;--bg:#f4f5f2;--card:#ffffff;--ink:#111417;--mute:#5b636b;--line:#d6dadd;--hi:#ffd400;--hiInk:#111;--yes:#1f7a4a;--no:#b3261e;--alarm:#d0021b}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15181b;--card:#22272c;--ink:#f1f3f4;--mute:#9aa4ad;--line:#353c43;--yes:#2f9a63;--no:#d0433a}}
+:root[data-theme=dark]{--bg:#15181b;--card:#22272c;--ink:#f1f3f4;--mute:#9aa4ad;--line:#353c43;--yes:#2f9a63;--no:#d0433a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -231,13 +234,13 @@ textarea{min-height:120px}
 <h3>My phrases</h3>
 <p class="note">One per line, e.g. family names or the patient's own expressions. Stored on this device only.</p>
 <textarea id="s-mine" data-k="mine"></textarea>
-<p class="note" style="margin-top:18px">Heard — created by Elton Gelandt RN. Version 0.28 (prototype, not yet approved for clinical use).</p>
+<p class="note" style="margin-top:18px">Heard — created by Elton Gelandt RN. Version 0.29 (prototype, not yet approved for clinical use).</p>
 </div></dialog>
 
 <dialog id="dLog"><div class="dh"><h2>Communication log</h2><span><button class="btn" id="copyLog">Copy</button> <button class="btn" data-close>Done</button></span></div><div class="db"><ul id="log"></ul></div></dialog>
 
 <script>
-{
+(function(){   /* function wrapper, not a bare block: older iPad Safari loses block variables (e.g. S) inside a bare { } */
 const $=s=>document.querySelector(s);
 const DEF={mode:'scan',speed:1.6,loops:2,hold:0,refr:700,tapAny:'1',autoSpeak:'1',aud:'0',rate:0.95,goHome:'1',box:0.2,thr:12,trig:'long',close:800,upArrow:'spell',stayRow:'1',loopEnd:'next',blinkVia:'face',fthr:50,gzSel:'either',dwell:1400,gzSmooth:0.6,gzPtr:'0',gzGrid:'6',gzSrc:'head',roiX:0.5,roiY:0.45,mine:"Please call my family\nI want to see the doctor\nPlease read to me\nI'm feeling better"};
 let S={...DEF};
@@ -935,7 +938,7 @@ $('#xIn').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{
 profUI();
 
 render();labels();
-}
+})();
 </script>
 </body>
 </html>
