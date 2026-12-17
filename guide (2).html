@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#15181b">
+<title>Heard: how to use it (video guide)</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f2,#15181b);--card:light-dark(#fff,#22272c);--ink:light-dark(#111417,#f1f3f4);--mute:light-dark(#5b636b,#9aa4ad);--line:light-dark(#d6dadd,#353c43);--hi:#ffd400}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px 40px}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.1;margin:0 0 6px}
+.tag{color:var(--mute);margin:0 0 20px;font-size:19px}
+video{width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;display:block}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}
+a.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:12px;background:var(--hi);color:#111;font-weight:700;text-decoration:none}
+a.btn.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.note{color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding-top:14px;margin-top:24px}
+</style>
+</head>
+<body>
+<main>
+<h1>Heard: how to use it</h1>
+<p class="tag">A short video guide (under 3 minutes) for staff setting up Heard with a patient.</p>
+<video controls playsinline preload="metadata" poster="heard-guide-poster.jpg">
+<source src="heard-guide.mp4" type="video/mp4">
+Your browser can't play this video. <a href="heard-guide.mp4">Download it instead</a>.
+</video>
+<div class="row">
+<a class="btn" href="./">Open Heard</a>
+<a class="btn alt" href="heard-guide.mp4" download>Download the video</a>
+</div>
+<p class="note"><strong>Created by Elton Gelandt RN.</strong> Heard is a prototype and not yet approved for clinical use. Always keep a paper letter board at the bedside as a backup.</p>
+</main>
+</body>
+</html>
